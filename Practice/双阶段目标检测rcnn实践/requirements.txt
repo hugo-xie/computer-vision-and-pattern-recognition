@@ -1,0 +1,5 @@
+torch>=1.10
+numpy
+pillow
+# 可选：若想使用 --backbone resnet18 加载 ImageNet 预训练骨干，再额外安装 torchvision
+# torchvision
