@@ -1,0 +1,16 @@
+立体视觉基础实践课　数据与使用说明
+
+一、实拍场景
+Middlebury 2003 Stereo Datasets，Cones 与 Teddy。数据制作者为 Daniel Scharstein、Alexander Vandenberg-Rodes 与 Rick Szeliski。结构光真值方法参见 D. Scharstein 和 R. Szeliski, High-Accuracy Stereo Depth Maps Using Structured Light, CVPR 2003。
+https://vision.middlebury.edu/stereo/data/scenes2003/
+https://vision.middlebury.edu/stereo/data/scenes2003/newdata/cones/cones-ppm-9.zip
+https://vision.middlebury.edu/stereo/data/scenes2003/newdata/teddy/teddy-ppm-9.zip
+
+每个场景选用官方四分之一尺寸的三个视角 im2、im4、im6 和两幅真值 disp2、disp6。文件名增加场景前缀，图像文件内容未改动。照片为 450×375 彩色 PPM，已校正。视点从左到右等间隔排列。相对 im2，im4 的基线为 im6 的一半。以 im2 为参考，视差 d = x2 − x6，候选位置为 x6 = x2 − d、x4 = x2 − d/2。PGM 中 0 表示未知，非零像素值除以 4 得到 im2 与 im6 之间的视差（px）。
+任务 4 使用相同的灰度转换、整数候选视差 0 至 63、双线性插值及统一评价区域。左右真值一致性掩膜仅供评分，不是官方遮挡标注。实拍照片不使用下列模拟内参，报告视差时单位为像素。
+
+二、教学用三相机模拟数据
+cameras.npz 由本课生成，与上述照片无关。全部长度单位为米，投影坐标单位为像素。世界坐标系取相机 1 坐标系。相机坐标满足 Xᵢ = RᵢX + tᵢ，主点为 (320,240)，横纵焦距均为 760 px，图像尺寸 640×480。
+K 为三台相机共用的内参。相机 1 的外参为单位旋转与零平移。相机 2、3 的光心坐标分别为 (0.62,0.045,0.04)、(−0.48,0.13,0.08)，Rodrigues 旋转向量分别为 (0.018,0.073,−0.021)、(−0.024,−0.081,0.012)，以弧度计。R、t、R3、t3 保存对应旋转和平移。
+使用 NumPy default_rng(610)，在 [−1.25,1.25] × [−0.90,0.90] × [4.3,9.5] 中均匀采样 180 个非共面点 X。a、b、c 为三个视角的理想投影。依次独立加入均值为 0、标准差为 0.35 px 的高斯噪声，得到 p、q、s。qmix 复制 q 的前 140 行，从中不放回随机抽 35 个索引，对选中的右点循环移位一格，制造错配。inlier 是长度 140 的布尔标签，True 表示对应关系未打乱。
+仅在任务 2 的拟合阶段使用前 140 对。最后 40 对专用于比较估计的 F 以及选做 PnP 的留出误差。任务 3 用已知相机参数三角化全部 180 对。标签和真值不能作为匹配策略的输入。
